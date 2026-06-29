@@ -2,9 +2,12 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/home/HomeScreen';
-import FoodScreen from '../screens/food/FoodScreen';
+import FoodStackNavigator from './FoodStackNavigator';
 import ProgressScreen from '../screens/progress/ProgressScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
+import ProfileStackNavigator from './ProfileStackNavigator';
+import { useTheme } from '../hooks/useTheme';
+
 
 const Tab = createBottomTabNavigator();
 
@@ -16,19 +19,21 @@ const TAB_ICONS: Record<string, { focused: string; unfocused: string }> = {
 };
 
 export default function AppNavigator() {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#1A1A1A',
-          borderTopColor: '#2A2A2A',
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
           borderTopWidth: 1,
           height: 60,
           paddingBottom: 8,
         },
-        tabBarActiveTintColor: '#6C63FF',
-        tabBarInactiveTintColor: '#666',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textDim,
         tabBarIcon: ({ focused, color, size }) => {
           const icons = TAB_ICONS[route.name];
           const name = focused ? icons.focused : icons.unfocused;
@@ -37,9 +42,9 @@ export default function AppNavigator() {
       })}
     >
       <Tab.Screen name="Home"     component={HomeScreen} />
-      <Tab.Screen name="Food"     component={FoodScreen} />
+      <Tab.Screen name="Food"     component={FoodStackNavigator} />
       <Tab.Screen name="Progress" component={ProgressScreen} />
-      <Tab.Screen name="Profile"  component={ProfileScreen} />
+      <Tab.Screen name="Profile" component={ProfileStackNavigator} />
     </Tab.Navigator>
   );
 }

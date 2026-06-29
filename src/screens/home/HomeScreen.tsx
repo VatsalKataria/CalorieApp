@@ -1,18 +1,22 @@
 import React, { useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet,
-  RefreshControl, TouchableOpacity, SafeAreaView,
+  RefreshControl, TouchableOpacity,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDashboard } from '../../hooks/useDahsboards';
 import CalorieRing    from '../../dashboard/CalorieRing';
 import MacroBar       from '../../dashboard/MacroBar';
 import WeightChart    from '../../dashboard/WeightChart';
 import GoalCard       from '../../dashboard/GoalCard';
 import AdaptationCard from '../../dashboard/AdaptationCard';
-import { colors, spacing, radius } from '../../constants/theme';
+import { spacing, radius } from '../../constants/theme';
+import { useTheme } from '../../hooks/useTheme';
 
 export default function HomeScreen() {
+  const { colors } = useTheme();
   const { profile, goal, todayTotals, weightHistory, adjustments, loading, refresh } = useDashboard();
+  const styles = makeStyles(colors)
 
   const today = new Date().toLocaleDateString('en-GB', {
     weekday: 'long', day: 'numeric', month: 'long',
@@ -79,16 +83,19 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe:        { flex: 1, backgroundColor: colors.bg },
-  container:   { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  greeting:    { color: colors.text, fontSize: 22, fontWeight: '700' },
-  date:        { color: colors.textMuted, fontSize: 13, marginTop: 2 },
-  card:        { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  cardTitle:   { color: colors.textMuted, fontSize: 13, fontWeight: '500', marginBottom: spacing.md },
-  ringWrapper: { alignItems: 'center', paddingVertical: spacing.sm },
-  macros:      { gap: spacing.md },
-  hint:        { alignItems: 'center', paddingVertical: spacing.md },
-  hintText:    { color: colors.textMuted, fontSize: 13 },
-});
+
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+    safe:        { flex: 1, backgroundColor: colors.bg },
+    container:   { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+    header:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+    greeting:    { color: colors.text, fontSize: 22, fontWeight: '700' },
+    date:        { color: colors.textMuted, fontSize: 13, marginTop: 2 },
+    card:        { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+    cardTitle:   { color: colors.textMuted, fontSize: 13, fontWeight: '500', marginBottom: spacing.md },
+    ringWrapper: { alignItems: 'center', paddingVertical: spacing.sm },
+    macros:      { gap: spacing.md },
+    hint:        { alignItems: 'center', paddingVertical: spacing.md },
+    hintText:    { color: colors.textMuted, fontSize: 13 },
+  });
+}

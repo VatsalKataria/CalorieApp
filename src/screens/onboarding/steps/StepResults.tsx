@@ -8,10 +8,13 @@ import { useOnboardingStore } from '../../../store/onboardingStore';
 import { calculateCalories } from '../../../utils/calorieCalculator';
 import { supabase } from '../../../services/supabase';
 import { GoalDifficulty, GoalType, ActivityLevel } from '../../../types';
+import { useTheme } from '../../../hooks/useTheme';
 
 interface Props { onComplete?: () => void; }
 
 export default function StepResults({ onComplete }: Props) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { data, reset } = useOnboardingStore();
   const [selected, setSelected]   = useState<GoalDifficulty>('moderate');
   const [saving, setSaving]       = useState(false);
@@ -156,7 +159,8 @@ export default function StepResults({ onComplete }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container:     { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   statsRow:      { flexDirection: 'row', gap: spacing.sm },
   stat:          { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, alignItems: 'center' },
@@ -177,3 +181,4 @@ const styles = StyleSheet.create({
   saveBtnText:   { color: '#fff', fontWeight: '700', fontSize: 16 },
   disabled:      { opacity: 0.6 },
 });
+}

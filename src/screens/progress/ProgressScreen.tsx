@@ -1,11 +1,13 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, SafeAreaView,
+  View, Text, ScrollView, StyleSheet,
   TextInput, TouchableOpacity, RefreshControl, Alert,
   ActivityIndicator, Dimensions,
 } from 'react-native';
-import Svg, { Polyline, Circle, Text as SvgText, Line } from 'react-native-svg';
-import { colors, spacing, radius } from '../../constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Polyline, Circle, Text as SvgText } from 'react-native-svg';
+import { spacing, radius } from '../../constants/theme';
+import { useTheme } from '../../hooks/useTheme';
 import { weightService } from '../../services/weight';
 import { adaptiveEngine } from '../../services/adaptive';
 import { WeightEntry } from '../../types';
@@ -14,7 +16,9 @@ import { supabase } from '../../services/supabase';
 const W = Dimensions.get('window').width - 48;
 
 export default function ProgressScreen() {
-  const [entries,    setEntries]    = useState<WeightEntry[]>([]);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+  const [entries, setEntries] = useState<WeightEntry[]>([]);
   const [userId,     setUserId]     = useState('');
   const [loading,    setLoading]    = useState(true);
   const [weight,     setWeight]     = useState('');
@@ -277,42 +281,45 @@ export default function ProgressScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe:               { flex: 1, backgroundColor: colors.bg },
-  container:          { padding: spacing.lg, gap: spacing.md, paddingBottom: 80 },
-  title:              { color: colors.text, fontSize: 24, fontWeight: '700' },
-  card:               { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
-  cardTitle:          { color: colors.textMuted, fontSize: 13, fontWeight: '500' },
-  logRow:             { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  weightInput:        { flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' },
-  unit:               { color: colors.textMuted, fontSize: 16 },
-  logBtn:             { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  logBtnText:         { color: '#fff', fontWeight: '700', fontSize: 15 },
-  disabled:           { opacity: 0.5 },
-  lastLogged:         { color: colors.textDim, fontSize: 12 },
-  statsRow:           { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
-  stat:               { flex: 1, alignItems: 'center', padding: spacing.md },
-  statVal:            { color: colors.text, fontSize: 20, fontWeight: '700' },
-  statLabel:          { color: colors.textMuted, fontSize: 11, marginTop: 2, textAlign: 'center' },
-  statDivider:        { width: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
-  chartHeader:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rangeRow:           { flexDirection: 'row', gap: spacing.xs },
-  rangeBtn:           { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
-  rangeBtnActive:     { borderColor: colors.primary, backgroundColor: '#6C63FF22' },
-  rangeBtnText:       { color: colors.textMuted, fontSize: 12 },
-  rangeBtnTextActive: { color: colors.primary },
-  emptyChart:         { color: colors.textMuted, fontSize: 13, textAlign: 'center', paddingVertical: spacing.lg },
-  legend:             { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
-  legendItem:         { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  legendDot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-  legendText:         { color: colors.textMuted, fontSize: 11 },
-  engineDesc:         { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
-  engineWarning:      { color: colors.warning, fontSize: 12 },
-  engineBtn:          { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: 'center' },
-  engineBtnText:      { color: '#fff', fontWeight: '600', fontSize: 15 },
-  historyRow:         { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  historyDate:        { color: colors.textMuted, fontSize: 13, flex: 1 },
-  historyWeight:      { color: colors.text, fontSize: 15, fontWeight: '600', flex: 1, textAlign: 'center' },
-  historyType:        { color: colors.textDim, fontSize: 11, flex: 1, textAlign: 'right' },
-  moreText:           { color: colors.textDim, fontSize: 12, textAlign: 'center', paddingTop: spacing.sm },
-});
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+
+    safe:               { flex: 1, backgroundColor: colors.bg },
+    container:          { padding: spacing.lg, gap: spacing.md, paddingBottom: 80 },
+    title:              { color: colors.text, fontSize: 24, fontWeight: '700' },
+    card:               { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, gap: spacing.sm },
+    cardTitle:          { color: colors.textMuted, fontSize: 13, fontWeight: '500' },
+    logRow:             { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    weightInput:        { flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, color: colors.text, fontSize: 22, fontWeight: '700', textAlign: 'center' },
+    unit:               { color: colors.textMuted, fontSize: 16 },
+    logBtn:             { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+    logBtnText:         { color: '#fff', fontWeight: '700', fontSize: 15 },
+    disabled:           { opacity: 0.5 },
+    lastLogged:         { color: colors.textDim, fontSize: 12 },
+    statsRow:           { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+    stat:               { flex: 1, alignItems: 'center', padding: spacing.md },
+    statVal:            { color: colors.text, fontSize: 20, fontWeight: '700' },
+    statLabel:          { color: colors.textMuted, fontSize: 11, marginTop: 2, textAlign: 'center' },
+    statDivider:        { width: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+    chartHeader:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    rangeRow:           { flexDirection: 'row', gap: spacing.xs },
+    rangeBtn:           { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
+    rangeBtnActive:     { borderColor: colors.primary, backgroundColor: '#6C63FF22' },
+    rangeBtnText:       { color: colors.textMuted, fontSize: 12 },
+    rangeBtnTextActive: { color: colors.primary },
+    emptyChart:         { color: colors.textMuted, fontSize: 13, textAlign: 'center', paddingVertical: spacing.lg },
+    legend:             { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
+    legendItem:         { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    legendDot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
+    legendText:         { color: colors.textMuted, fontSize: 11 },
+    engineDesc:         { color: colors.textMuted, fontSize: 13, lineHeight: 20 },
+    engineWarning:      { color: colors.warning, fontSize: 12 },
+    engineBtn:          { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: 'center' },
+    engineBtnText:      { color: '#fff', fontWeight: '600', fontSize: 15 },
+    historyRow:         { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+    historyDate:        { color: colors.textMuted, fontSize: 13, flex: 1 },
+    historyWeight:      { color: colors.text, fontSize: 15, fontWeight: '600', flex: 1, textAlign: 'center' },
+    historyType:        { color: colors.textDim, fontSize: 11, flex: 1, textAlign: 'right' },
+    moreText:           { color: colors.textDim, fontSize: 12, textAlign: 'center', paddingTop: spacing.sm },
+  });
+}

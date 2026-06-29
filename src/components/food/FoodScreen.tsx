@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet,
-  SafeAreaView, RefreshControl, TouchableOpacity, Alert,
+  View, Text, ScrollView, StyleSheet, RefreshControl, TouchableOpacity, Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, radius } from '../../constants/theme';
 import { foodService } from '../../services/food';
 import { dashboardService } from '../../services/dashboard';

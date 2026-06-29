@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, radius } from '../constants/theme';
+import { spacing, radius } from '../constants/theme';
 import { Goal } from '../types';
+import { useTheme } from '../hooks/useTheme';
 
 interface Props { goal: Goal }
 
@@ -14,6 +15,9 @@ const GOAL_LABELS: Record<string, string> = {
 };
 
 export default function GoalCard({ goal }: Props) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   const weeksIn = Math.floor(
     (Date.now() - new Date(goal.start_date).getTime()) / (1000 * 60 * 60 * 24 * 7)
   );
@@ -31,7 +35,7 @@ export default function GoalCard({ goal }: Props) {
     <View style={styles.card}>
       <View style={styles.row}>
         <Text style={styles.goalType}>{GOAL_LABELS[goal.type] ?? goal.type}</Text>
-        <View style={[styles.badge, { backgroundColor: '#6C63FF22' }]}>
+        <View style={[styles.badge, { backgroundColor: colors.primary + '22' }]}>
           <Text style={styles.badgeText}>{goal.difficulty ?? 'moderate'}</Text>
         </View>
       </View>
@@ -55,15 +59,17 @@ export default function GoalCard({ goal }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card:      { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  row:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  goalType:  { color: colors.text, fontSize: 16, fontWeight: '600' },
-  badge:     { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { color: colors.primary, fontSize: 12, fontWeight: '500' },
-  stats:     { flexDirection: 'row', justifyContent: 'space-between' },
-  stat:      { flex: 1, alignItems: 'center' },
-  statVal:   { color: colors.text, fontSize: 15, fontWeight: '700' },
-  statLabel: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
-  divider:   { width: 1, backgroundColor: colors.border },
-});
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+    card:      { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+    row:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
+    goalType:  { color: colors.text, fontSize: 16, fontWeight: '600' },
+    badge:     { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+    badgeText: { color: colors.primary, fontSize: 12, fontWeight: '500' },
+    stats:     { flexDirection: 'row', justifyContent: 'space-between' },
+    stat:      { flex: 1, alignItems: 'center' },
+    statVal:   { color: colors.text, fontSize: 15, fontWeight: '700' },
+    statLabel: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+    divider:   { width: 1, backgroundColor: colors.border },
+  });
+}

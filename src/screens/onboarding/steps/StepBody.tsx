@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { colors, spacing, radius } from '../../../constants/theme';
+import { spacing, radius } from '../../../constants/theme';
 import { useOnboardingStore } from '../../../store/onboardingStore';
+import { useTheme } from '../../../hooks/useTheme';
 
 const BF_RANGES = [
   { label: 'Essential (5–10%)',  value: '7',  desc: 'Very lean, visible abs' },
@@ -12,6 +13,9 @@ const BF_RANGES = [
 ];
 
 export default function StepBody({ onNext }: { onNext: () => void }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+  
   const { data, setField } = useOnboardingStore();
 
   return (
@@ -52,7 +56,9 @@ export default function StepBody({ onNext }: { onNext: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
   hint:      { color: colors.textMuted, fontSize: 13, lineHeight: 20, marginBottom: spacing.sm },
   label:     { color: colors.textMuted, fontSize: 13, marginTop: spacing.sm },
@@ -67,3 +73,4 @@ const styles = StyleSheet.create({
   skipBtn:   { alignItems: 'center', padding: spacing.sm },
   skipText:  { color: colors.textMuted, fontSize: 14 },
 });
+}

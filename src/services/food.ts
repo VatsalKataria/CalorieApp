@@ -1,58 +1,185 @@
 import { supabase } from './supabase';
-import { FoodLog, CustomFood } from '../types';
+import { FoodLog } from '../types';
 
 export interface FoodSearchResult {
-  id:               string;
-  name:             string;
-  calories_per_100g:number;
-  protein_per_100g: number;
-  carbs_per_100g:   number;
-  fat_per_100g:     number;
-  source:           'custom' | 'database';
-  serving_size_g?:  number;
+  id:                string;
+  name:              string;
+  brand?:            string;
+  calories_per_100g: number;
+  protein_per_100g:  number;
+  carbs_per_100g:    number;
+  fat_per_100g:      number;
+  source: 'custom' | 'recipe' | 'usda' | 'openfoodfacts';
+  serving_size_g?:   number;
+  barcode?:          string;
 }
 
-// Hardcoded starter database — replace with API later
-const FOOD_DB: Omit<FoodSearchResult, 'source'>[] = [
-  { id: 'db_1',  name: 'Chicken breast (cooked)',  calories_per_100g: 165, protein_per_100g: 31,  carbs_per_100g: 0,   fat_per_100g: 3.6 },
-  { id: 'db_2',  name: 'White rice (cooked)',       calories_per_100g: 130, protein_per_100g: 2.7, carbs_per_100g: 28,  fat_per_100g: 0.3 },
-  { id: 'db_3',  name: 'Whole egg',                 calories_per_100g: 155, protein_per_100g: 13,  carbs_per_100g: 1.1, fat_per_100g: 11, serving_size_g: 60 },
-  { id: 'db_4',  name: 'Oats (dry)',                calories_per_100g: 389, protein_per_100g: 17,  carbs_per_100g: 66,  fat_per_100g: 7 },
-  { id: 'db_5',  name: 'Banana',                    calories_per_100g: 89,  protein_per_100g: 1.1, carbs_per_100g: 23,  fat_per_100g: 0.3, serving_size_g: 120 },
-  { id: 'db_6',  name: 'Whole milk',                calories_per_100g: 61,  protein_per_100g: 3.2, carbs_per_100g: 4.8, fat_per_100g: 3.3 },
-  { id: 'db_7',  name: 'Greek yogurt (plain)',      calories_per_100g: 59,  protein_per_100g: 10,  carbs_per_100g: 3.6, fat_per_100g: 0.4 },
-  { id: 'db_8',  name: 'Peanut butter',             calories_per_100g: 588, protein_per_100g: 25,  carbs_per_100g: 20,  fat_per_100g: 50, serving_size_g: 32 },
-  { id: 'db_9',  name: 'Sweet potato (cooked)',     calories_per_100g: 86,  protein_per_100g: 1.6, carbs_per_100g: 20,  fat_per_100g: 0.1 },
-  { id: 'db_10', name: 'Salmon (cooked)',            calories_per_100g: 208, protein_per_100g: 20,  carbs_per_100g: 0,   fat_per_100g: 13 },
-  { id: 'db_11', name: 'Broccoli (cooked)',          calories_per_100g: 35,  protein_per_100g: 2.4, carbs_per_100g: 7.2, fat_per_100g: 0.4 },
-  { id: 'db_12', name: 'Brown rice (cooked)',        calories_per_100g: 123, protein_per_100g: 2.6, carbs_per_100g: 26,  fat_per_100g: 0.9 },
-  { id: 'db_13', name: 'Almonds',                   calories_per_100g: 579, protein_per_100g: 21,  carbs_per_100g: 22,  fat_per_100g: 50, serving_size_g: 28 },
-  { id: 'db_14', name: 'Cottage cheese (low fat)',  calories_per_100g: 72,  protein_per_100g: 12,  carbs_per_100g: 2.7, fat_per_100g: 1 },
-  { id: 'db_15', name: 'Tuna (canned in water)',    calories_per_100g: 116, protein_per_100g: 26,  carbs_per_100g: 0,   fat_per_100g: 1 },
-  { id: 'db_16', name: 'Olive oil',                 calories_per_100g: 884, protein_per_100g: 0,   carbs_per_100g: 0,   fat_per_100g: 100, serving_size_g: 14 },
-  { id: 'db_17', name: 'Whey protein powder',       calories_per_100g: 400, protein_per_100g: 80,  carbs_per_100g: 8,   fat_per_100g: 5,  serving_size_g: 30 },
-  { id: 'db_18', name: 'White bread',               calories_per_100g: 265, protein_per_100g: 9,   carbs_per_100g: 49,  fat_per_100g: 3.2, serving_size_g: 30 },
-  { id: 'db_19', name: 'Apple',                     calories_per_100g: 52,  protein_per_100g: 0.3, carbs_per_100g: 14,  fat_per_100g: 0.2, serving_size_g: 182 },
-  { id: 'db_20', name: 'Cheddar cheese',            calories_per_100g: 403, protein_per_100g: 25,  carbs_per_100g: 1.3, fat_per_100g: 33 },
-  { id: 'db_21', name: 'Lentils (cooked)',           calories_per_100g: 116, protein_per_100g: 9,   carbs_per_100g: 20,  fat_per_100g: 0.4 },
-  { id: 'db_22', name: 'Pasta (cooked)',             calories_per_100g: 158, protein_per_100g: 5.8, carbs_per_100g: 31,  fat_per_100g: 0.9 },
-  { id: 'db_23', name: 'Avocado',                   calories_per_100g: 160, protein_per_100g: 2,   carbs_per_100g: 9,   fat_per_100g: 15, serving_size_g: 150 },
-  { id: 'db_24', name: 'Orange juice',              calories_per_100g: 45,  protein_per_100g: 0.7, carbs_per_100g: 10,  fat_per_100g: 0.2 },
-  { id: 'db_25', name: 'Black coffee',              calories_per_100g: 2,   protein_per_100g: 0.3, carbs_per_100g: 0,   fat_per_100g: 0 },
-];
+// ─── USDA helpers ────────────────────────────────────────────────────────────
+
+const USDA_KEY  = process.env.EXPO_PUBLIC_USDA_API_KEY;
+const USDA_BASE = 'https://api.nal.usda.gov/fdc/v1';
+
+function parseUSDANutrients(foodNutrients: any[]): {
+  calories: number; protein: number; carbs: number; fat: number;
+} {
+  const get = (ids: number[]) => {
+    for (const id of ids) {
+      const n = foodNutrients.find((n: any) => n.nutrientId === id || n.nutrient?.id === id);
+      if (n) return Number(n.value ?? n.amount ?? 0);
+    }
+    return 0;
+  };
+  return {
+    calories: get([1008, 2047, 2048]),
+    protein:  get([1003]),
+    carbs:    get([1005]),
+    fat:      get([1004]),
+  };
+}
+
+async function searchUSDA(query: string): Promise<FoodSearchResult[]> {
+  try {
+    const res = await fetch(`${USDA_BASE}/foods/search?query=${encodeURIComponent(query)}&pageSize=15&api_key=${USDA_KEY}`);
+    if (!res.ok) throw new Error('USDA request failed');
+    const json = await res.json();
+
+    return (json.foods ?? []).map((f: any) => {
+      const n = parseUSDANutrients(f.foodNutrients ?? []);
+      return {
+        id:                `usda_${f.fdcId}`,
+        name:              f.description ?? 'Unknown',
+        brand:             f.brandOwner ?? f.brandName,
+        calories_per_100g: Math.round(n.calories),
+        protein_per_100g:  Math.round(n.protein  * 10) / 10,
+        carbs_per_100g:    Math.round(n.carbs    * 10) / 10,
+        fat_per_100g:      Math.round(n.fat      * 10) / 10,
+        source:            'usda' as const,
+        serving_size_g:    f.servingSize ?? undefined,
+      };
+    }).filter((f: FoodSearchResult) => f.calories_per_100g > 0);
+  } catch (err) {
+    console.warn('USDA search failed:', err);
+    return [];
+  }
+}
+
+async function fetchUSDAById(fdcId: string): Promise<FoodSearchResult | null> {
+  try {
+    const res  = await fetch(`${USDA_BASE}/food/${fdcId}?api_key=${USDA_KEY}`);
+    if (!res.ok) return null;
+    const f    = await res.json();
+    const n    = parseUSDANutrients(f.foodNutrients ?? []);
+    return {
+      id:                `usda_${f.fdcId}`,
+      name:              f.description ?? 'Unknown',
+      brand:             f.brandOwner ?? f.brandName,
+      calories_per_100g: Math.round(n.calories),
+      protein_per_100g:  Math.round(n.protein  * 10) / 10,
+      carbs_per_100g:    Math.round(n.carbs    * 10) / 10,
+      fat_per_100g:      Math.round(n.fat      * 10) / 10,
+      source:            'usda' as const,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// ─── Open Food Facts helpers (barcode) ───────────────────────────────────────
+
+async function fetchByBarcode(barcode: string): Promise<FoodSearchResult | null> {
+  try {
+    const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json.status !== 1 || !json.product) return null;
+
+    const p  = json.product;
+    const n  = p.nutriments ?? {};
+
+    const calories = Number(n['energy-kcal_100g'] ?? n['energy_100g'] ?? 0);
+    const protein  = Number(n['proteins_100g']    ?? 0);
+    const carbs    = Number(n['carbohydrates_100g'] ?? 0);
+    const fat      = Number(n['fat_100g']          ?? 0);
+
+    if (!calories) return null;
+
+    return {
+      id:                `off_${barcode}`,
+      name:              p.product_name ?? p.generic_name ?? 'Unknown product',
+      brand:             p.brands,
+      calories_per_100g: Math.round(calories),
+      protein_per_100g:  Math.round(protein * 10) / 10,
+      carbs_per_100g:    Math.round(carbs   * 10) / 10,
+      fat_per_100g:      Math.round(fat     * 10) / 10,
+      source:            'openfoodfacts' as const,
+      serving_size_g:    p.serving_quantity ? Number(p.serving_quantity) : undefined,
+      barcode,
+    };
+  } catch (err) {
+    console.warn('Open Food Facts lookup failed:', err);
+    return null;
+  }
+}
+
+// ─── Open Food Facts text search (fallback) ──────────────────────────────────
+
+async function searchOpenFoodFacts(query: string): Promise<FoodSearchResult[]> {
+  try {
+    const res  = await fetch(
+      `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=8`
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+
+    return (json.products ?? [])
+      .map((p: any) => {
+        const n        = p.nutriments ?? {};
+        const calories = Number(n['energy-kcal_100g'] ?? n['energy_100g'] ?? 0);
+        if (!calories) return null;
+        return {
+          id:                `off_${p.code}`,
+          name:              p.product_name ?? p.generic_name ?? 'Unknown',
+          brand:             p.brands,
+          calories_per_100g: Math.round(calories),
+          protein_per_100g:  Math.round(Number(n['proteins_100g']      ?? 0) * 10) / 10,
+          carbs_per_100g:    Math.round(Number(n['carbohydrates_100g'] ?? 0) * 10) / 10,
+          fat_per_100g:      Math.round(Number(n['fat_100g']            ?? 0) * 10) / 10,
+          source:            'openfoodfacts' as const,
+          serving_size_g:    p.serving_quantity ? Number(p.serving_quantity) : undefined,
+          barcode:           p.code,
+        } as FoodSearchResult;
+      })
+      .filter(Boolean) as FoodSearchResult[];
+  } catch {
+    return [];
+  }
+}
+
+// ─── Source badge label ───────────────────────────────────────────────────────
+
+export function sourceBadge(source: FoodSearchResult['source']): string {
+  switch (source) {
+    case 'usda':          return 'USDA';
+    case 'openfoodfacts': return 'OFF';
+    case 'custom':        return 'custom';
+    case 'recipe':        return 'recipe';
+  }
+}
+
+
+// ─── Main food service ────────────────────────────────────────────────────────
 
 export const foodService = {
+
   async searchFoods(query: string, userId: string): Promise<FoodSearchResult[]> {
     const q = query.toLowerCase().trim();
     if (!q) return [];
 
-    // Search custom foods first
-    const { data: custom } = await supabase
-      .from('custom_foods')
-      .select('*')
-      .eq('user_id', userId)
-      .ilike('name', `%${q}%`)
-      .limit(5);
+    // 1. Custom foods + recipes (instant, local)
+    const [{ data: custom }, { data: recipes }] = await Promise.all([
+      supabase.from('custom_foods').select('*').eq('user_id', userId).ilike('name', `%${q}%`).limit(3),
+      supabase.from('recipes').select('*').eq('user_id', userId).ilike('name', `%${q}%`).limit(3),
+    ]);
 
     const customResults: FoodSearchResult[] = (custom ?? []).map(f => ({
       id:                f.id,
@@ -65,13 +192,29 @@ export const foodService = {
       source:            'custom' as const,
     }));
 
-    // Search built-in database
-    const dbResults: FoodSearchResult[] = FOOD_DB
-      .filter(f => f.name.toLowerCase().includes(q))
-      .slice(0, 10)
-      .map(f => ({ ...f, source: 'database' as const }));
+    const recipeResults: FoodSearchResult[] = (recipes ?? []).map(r => ({
+      id:                r.id,
+      name:              `${r.name} (recipe)`,
+      calories_per_100g: r.calories_per_100g,
+      protein_per_100g:  r.protein_per_100g,
+      carbs_per_100g:    r.carbs_per_100g,
+      fat_per_100g:      r.fat_per_100g,
+      source:            'recipe' as const,
+    }));
 
-    return [...customResults, ...dbResults];
+    // 2. USDA (primary) + Open Food Facts (fallback) — run in parallel
+    const [usdaResults, offResults] = await Promise.all([
+      searchUSDA(query),
+      searchOpenFoodFacts(query),
+    ]);
+
+    const usdaNames = new Set(usdaResults.map(f => f.name.toLowerCase()));
+    const filteredOff = offResults.filter(f => !usdaNames.has(f.name.toLowerCase()));
+
+    return [...customResults, ...recipeResults, ...usdaResults, ...filteredOff];
+  },
+  async lookupBarcode(barcode: string): Promise<FoodSearchResult | null> {
+    return fetchByBarcode(barcode);
   },
 
   async logFood(params: {
@@ -116,7 +259,7 @@ export const foodService = {
   },
 
   async createCustomFood(userId: string, food: {
-    name: string;
+    name:              string;
     calories_per_100g: number;
     protein_per_100g:  number;
     carbs_per_100g:    number;
@@ -124,6 +267,42 @@ export const foodService = {
     serving_size_g:    number;
   }): Promise<void> {
     const { error } = await supabase.from('custom_foods').insert({ user_id: userId, ...food });
+    if (error) throw error;
+  },
+
+  async getCustomFoods(userId: string): Promise<FoodSearchResult[]> {
+    const { data, error } = await supabase
+      .from('custom_foods')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map(f => ({
+      id:                f.id,
+      name:              f.name,
+      calories_per_100g: f.calories_per_100g,
+      protein_per_100g:  f.protein_per_100g,
+      carbs_per_100g:    f.carbs_per_100g,
+      fat_per_100g:      f.fat_per_100g,
+      serving_size_g:    f.serving_size_g,
+      source:            'custom' as const,
+    }));
+  },
+
+  async updateCustomFood(id: string, food: {
+    name:              string;
+    calories_per_100g: number;
+    protein_per_100g:  number;
+    carbs_per_100g:    number;
+    fat_per_100g:      number;
+    serving_size_g:    number;
+  }): Promise<void> {
+    const { error } = await supabase.from('custom_foods').update(food).eq('id', id);
+    if (error) throw error;
+  },
+
+  async deleteCustomFood(id: string): Promise<void> {
+    const { error } = await supabase.from('custom_foods').delete().eq('id', id);
     if (error) throw error;
   },
 };

@@ -1,14 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { colors } from '../constants/theme';
+import { useTheme } from '../hooks/useTheme';
 
-interface Props {
-  consumed: number;
-  target:   number;
-}
+interface Props { consumed: number; target: number; }
 
 export default function CalorieRing({ consumed, target }: Props) {
+  const { colors } = useTheme();
   const size       = 180;
   const stroke     = 14;
   const radius     = (size - stroke) / 2;
@@ -17,27 +15,18 @@ export default function CalorieRing({ consumed, target }: Props) {
   const offset     = circumference * (1 - progress);
   const remaining  = Math.max(target - consumed, 0);
   const over       = consumed > target;
+  const styles     = makeStyles(colors);
 
   return (
     <View style={styles.container}>
       <Svg width={size} height={size}>
-        {/* Track */}
-        <Circle
-          cx={size / 2} cy={size / 2} r={radius}
-          stroke={colors.border} strokeWidth={stroke}
-          fill="none"
-        />
-        {/* Progress */}
+        <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.border} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2} cy={size / 2} r={radius}
           stroke={over ? colors.danger : colors.primary}
-          strokeWidth={stroke}
-          fill="none"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          rotation="-90"
-          origin={`${size / 2}, ${size / 2}`}
+          strokeWidth={stroke} fill="none"
+          strokeDasharray={circumference} strokeDashoffset={offset}
+          strokeLinecap="round" rotation="-90" origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
       <View style={styles.center}>
@@ -51,10 +40,12 @@ export default function CalorieRing({ consumed, target }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { alignItems: 'center', justifyContent: 'center' },
-  center:    { position: 'absolute', alignItems: 'center' },
-  remaining: { color: colors.text, fontSize: 32, fontWeight: '700' },
-  label:     { color: colors.textMuted, fontSize: 13 },
-  consumed:  { color: colors.textDim, fontSize: 11, marginTop: 4 },
-});
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+    container: { alignItems: 'center', justifyContent: 'center' },
+    center:    { position: 'absolute', alignItems: 'center' },
+    remaining: { color: colors.text, fontSize: 32, fontWeight: '700' },
+    label:     { color: colors.textMuted, fontSize: 13 },
+    consumed:  { color: colors.textDim, fontSize: 11, marginTop: 4 },
+  });
+}

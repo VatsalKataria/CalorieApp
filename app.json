@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CalorieApp",
+    "name": "KalorieApp",
     "slug": "CalorieApp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,13 +16,22 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "package": "com.vatsal7126.CalorieApp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c9d048f2-657e-4aa7-8fa1-928ace9f50f4"
+      }
+    }
   }
 }

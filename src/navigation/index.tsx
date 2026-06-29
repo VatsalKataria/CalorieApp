@@ -6,9 +6,10 @@ import { useAuthStore } from '../store/authStore';
 import AuthNavigator from './AuthNavigator';
 import AppNavigator from './AppNavigator';
 import OnboardingScreen from '../screens/onboarding/OnboardingScreen';
-import { colors } from '../constants/theme';
+import { useTheme } from '../hooks/useTheme';
 
 export default function RootNavigator() {
+  const { colors } = useTheme();
   const { session, initialized, setSession, setInitialized } = useAuthStore();
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
 

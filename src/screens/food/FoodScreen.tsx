@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, ScrollView, StyleSheet,
-  SafeAreaView, RefreshControl, TouchableOpacity, Alert,
+  RefreshControl, TouchableOpacity, Alert,
 } from 'react-native';
-import { colors, spacing, radius } from '../../constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { spacing, radius } from '../../constants/theme';
+import { useTheme } from '../../hooks/useTheme';
 import { foodService } from '../../services/food';
 import { dashboardService } from '../../services/dashboard';
 import { FoodLog, MealType, Goal } from '../../types';
@@ -13,7 +16,9 @@ import { supabase } from '../../services/supabase';
 
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
-export default function FoodScreen() {
+export default function FoodScreen({ navigation }: any) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const [logs,        setLogs]        = useState<FoodLog[]>([]);
   const [goal,        setGoal]        = useState<Goal | null>(null);
   const [loading,     setLoading]     = useState(true);
@@ -71,9 +76,21 @@ export default function FoodScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <Text style={styles.title}>Food diary</Text>
-        <Text style={styles.date}>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>Food diary</Text>
+          <Text style={styles.date}>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+        </View>
 
+        <View style={styles.quickLinks}>
+          <TouchableOpacity style={styles.quickLink} onPress={() => navigation.navigate('Recipes')}>
+            <Ionicons name="restaurant-outline" size={16} color={colors.primary} />
+            <Text style={styles.quickLinkText}>Recipes</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickLink} onPress={() => navigation.navigate('MyFoods')}>
+            <Ionicons name="bookmark-outline" size={16} color={colors.primary} />
+            <Text style={styles.quickLinkText}>My foods</Text>
+          </TouchableOpacity>
+        </View>
         {/* Daily summary bar */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryMain}>
@@ -129,18 +146,24 @@ export default function FoodScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe:          { flex: 1, backgroundColor: colors.bg },
-  container:     { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title:         { color: colors.text, fontSize: 24, fontWeight: '700' },
-  date:          { color: colors.textMuted, fontSize: 13, marginTop: 2 },
-  summaryCard:   { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
-  summaryMain:   { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
-  summaryItem:   { alignItems: 'center' },
-  summaryVal:    { color: colors.text, fontSize: 22, fontWeight: '700' },
-  summaryLabel:  { color: colors.textMuted, fontSize: 12, marginTop: 2 },
-  summaryDivider:{ width: 1, height: 36, backgroundColor: colors.border },
-  macroSummary:  { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
-  macroItem:     { color: colors.textMuted, fontSize: 13 },
-  macroVal:      { color: colors.text, fontWeight: '600' },
-});
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+    safe:          { flex: 1, backgroundColor: colors.bg },
+    container:     { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+    header:        { gap: 2 },
+    title:         { color: colors.text, fontSize: 24, fontWeight: '700' },
+    date:          { color: colors.textMuted, fontSize: 13, marginTop: 2 },
+    quickLinks:    { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
+    quickLink:     { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    quickLinkText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
+    summaryCard:   { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
+    summaryMain:   { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
+    summaryItem:   { alignItems: 'center' },
+    summaryVal:    { color: colors.text, fontSize: 22, fontWeight: '700' },
+    summaryLabel:  { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+    summaryDivider:{ width: 1, height: 36, backgroundColor: colors.border },
+    macroSummary:  { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
+    macroItem:     { color: colors.textMuted, fontSize: 13 },
+    macroVal:      { color: colors.text, fontWeight: '600' },
+  });
+}

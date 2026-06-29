@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
-import { colors, spacing, radius } from '../../constants/theme';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { spacing } from '../../constants/theme';
 import { useOnboardingStore } from '../../store/onboardingStore';
 import StepPersonal    from './steps/StepPersonal';
 import StepBody        from './steps/StepBody';
@@ -8,6 +9,7 @@ import StepGoal        from './steps/StepGoal';
 import StepActivity    from './steps/StepActivity';
 import StepDiet        from './steps/StepDiet';
 import StepResults     from './steps/StepResults';
+import { useTheme } from '../../hooks/useTheme';
 
 const STEPS = ['Personal', 'Body', 'Goal', 'Activity', 'Diet', 'Your plan'];
 
@@ -16,6 +18,8 @@ interface Props {
 }
 
 export default function OnboardingScreen({ onComplete }: Props) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { step, setStep } = useOnboardingStore();
 
   const goNext = () => setStep(Math.min(step + 1, STEPS.length - 1));
@@ -57,7 +61,8 @@ export default function OnboardingScreen({ onComplete }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container:    { flex: 1, backgroundColor: colors.bg },
   progressRow:  { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, gap: spacing.sm },
   backBtn:      { padding: spacing.xs },
@@ -68,3 +73,4 @@ const styles = StyleSheet.create({
   stepName:     { color: colors.text, fontSize: 22, fontWeight: '700', paddingHorizontal: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.sm },
   content:      { flex: 1 },
 });
+}

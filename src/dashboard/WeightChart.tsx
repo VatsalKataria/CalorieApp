@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import Svg, { Polyline, Circle, Line, Text as SvgText } from 'react-native-svg';
-import { colors, spacing } from '../constants/theme';
+import Svg, { Polyline, Circle, Text as SvgText } from 'react-native-svg';
+import { spacing } from '../constants/theme';
 import { WeightEntry } from '../types';
+import { useTheme } from '../hooks/useTheme';
 
 interface Props { data: WeightEntry[] }
 
@@ -11,6 +12,9 @@ const H = 100;
 const PAD = 8;
 
 export default function WeightChart({ data }: Props) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   if (data.length < 2) {
     return (
       <View style={styles.empty}>
@@ -18,7 +22,6 @@ export default function WeightChart({ data }: Props) {
       </View>
     );
   }
-
   const weights = data.map(d => d.weight_kg);
   const minW    = Math.min(...weights) - 0.5;
   const maxW    = Math.max(...weights) + 0.5;
@@ -72,10 +75,12 @@ export default function WeightChart({ data }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  empty:        { alignItems: 'center', paddingVertical: spacing.lg },
-  emptyText:    { color: colors.textMuted, fontSize: 13 },
-  latest:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
-  latestWeight: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  delta:        { fontSize: 13 },
-});
+function makeStyles(colors: any) {
+  return StyleSheet.create({
+    empty:        { alignItems: 'center', paddingVertical: spacing.lg },
+    emptyText:    { color: colors.textMuted, fontSize: 13 },
+    latest:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
+    latestWeight: { color: colors.text, fontSize: 16, fontWeight: '600' },
+    delta:        { fontSize: 13 },
+  });
+}

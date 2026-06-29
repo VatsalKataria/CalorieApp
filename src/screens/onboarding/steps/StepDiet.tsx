@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-nat
 import { colors, spacing, radius } from '../../../constants/theme';
 import { useOnboardingStore } from '../../../store/onboardingStore';
 import { DietPreference } from '../../../types';
+import { useTheme } from '../../../hooks/useTheme';
 
 const DIETS: { value: DietPreference; emoji: string; title: string; desc: string }[] = [
   { value: 'high_protein', emoji: '🥩', title: 'High protein',       desc: 'Prioritises satiety and muscle retention' },
@@ -12,6 +13,8 @@ const DIETS: { value: DietPreference; emoji: string; title: string; desc: string
 ];
 
 export default function StepDiet({ onNext }: { onNext: () => void }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { data, setField } = useOnboardingStore();
 
   const validate = () => {
@@ -44,7 +47,8 @@ export default function StepDiet({ onNext }: { onNext: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
   hint:      { color: colors.textMuted, fontSize: 13, lineHeight: 20, marginBottom: spacing.sm },
   card:      { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
@@ -56,3 +60,4 @@ const styles = StyleSheet.create({
   nextBtn:   { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', marginTop: spacing.lg },
   nextBtnText:{ color: '#fff', fontWeight: '600', fontSize: 16 },
 });
+}

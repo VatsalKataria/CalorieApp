@@ -2,8 +2,11 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
 import { colors, spacing, radius } from '../../../constants/theme';
 import { useOnboardingStore } from '../../../store/onboardingStore';
+import { useTheme } from '../../../hooks/useTheme';
 
 export default function StepPersonal({ onNext }: { onNext: () => void }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { data, setField } = useOnboardingStore();
 
   const validate = () => {
@@ -55,7 +58,8 @@ export default function StepPersonal({ onNext }: { onNext: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container:       { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
   label:           { color: colors.textMuted, fontSize: 13, marginBottom: 2, marginTop: spacing.sm },
   input:           { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, color: colors.text, fontSize: 15 },
@@ -67,3 +71,4 @@ const styles = StyleSheet.create({
   nextBtn:         { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', marginTop: spacing.lg },
   nextBtnText:     { color: '#fff', fontWeight: '600', fontSize: 16 },
 });
+}

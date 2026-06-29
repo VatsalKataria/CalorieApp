@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-nat
 import { colors, spacing, radius } from '../../../constants/theme';
 import { useOnboardingStore } from '../../../store/onboardingStore';
 import { ActivityLevel, TrainingExperience } from '../../../types';
+import { useTheme } from '../../../hooks/useTheme';
 
 const ACTIVITIES: { value: ActivityLevel; emoji: string; title: string; desc: string }[] = [
   { value: 'sedentary',         emoji: '🪑', title: 'Sedentary',        desc: 'Desk job, little or no exercise' },
@@ -19,6 +20,8 @@ const EXPERIENCE: { value: TrainingExperience; title: string; desc: string }[] =
 ];
 
 export default function StepActivity({ onNext }: { onNext: () => void }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { data, setField } = useOnboardingStore();
 
   const validate = () => {
@@ -61,7 +64,8 @@ export default function StepActivity({ onNext }: { onNext: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(colors: any) {
+    return StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
   label:     { color: colors.textMuted, fontSize: 13 },
   card:      { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
@@ -74,3 +78,4 @@ const styles = StyleSheet.create({
   nextBtn:   { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', marginTop: spacing.lg },
   nextBtnText:{ color: '#fff', fontWeight: '600', fontSize: 16 },
 });
+}
